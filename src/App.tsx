@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { CmsBlocks, CmsRichText, scrollToHash } from './cms/CmsBlocks'
 import { applyMeta, footerFromCms, navFromCms } from './cms/chrome'
 import { currentPath, mediaUrl, type Post, type SiteBundle } from './cms/client'
+import { peekPrerender } from './cms/prerender'
 import { useCmsSite } from './cms/useCmsSite'
 import { About } from './components/About'
 import { Animals } from './components/Animals'
@@ -15,12 +16,29 @@ import { News } from './components/News'
 
 export default function App() {
   const cms = useCmsSite()
-  if (cms.status === 'loading') return <div className="app-loading" aria-busy="true" />
+  if (cms.status === 'loading') return <Loading />
   if (cms.status === 'ready') return <CmsSite site={cms.site} />
   return <BuiltInSite />
 }
 
 /** Inhalte aus dem CMS: Navigation, Footer und Seiten – im Editor des CMS pflegbar. */
+/**
+ * Beim Laden: Kopfzeile und das Vorab-HTML des Gateways – der Inhalt steht
+ * sofort da, statt einer leeren Fläche, bis die CMS-Daten geladen sind.
+ */
+function Loading() {
+  const html = peekPrerender()
+  if (!html) return <div className="app-loading" aria-busy="true" />
+  return (
+    <>
+      <Header />
+      <main className="sc-page" id="top" aria-busy="true">
+        <div dangerouslySetInnerHTML={{ __html: html }} />
+      </main>
+    </>
+  )
+}
+
 function CmsSite({ site }: { site: SiteBundle }) {
   const path = currentPath()
   const page = site.pages.find((p) => p.slug === path)
