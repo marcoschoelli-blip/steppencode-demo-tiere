@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { loadBlocksRuntime } from './blocksRuntime'
 import { getCmsUrl } from './client'
+import { takePrerender } from './prerender'
 
 /**
  * Sektionen einer Seite aus dem CMS – gerendert von dessen Block-Laufzeit.
@@ -21,7 +22,18 @@ export function CmsBlocks({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const [prerendered, setPrerendered] = useState(false)
   const rendered = useRef(onRendered)
+
+  // Vorab-HTML des Gateways zeigen, bis die Laufzeit zeichnet – gleiche Höhe,
+  // kein Springen. React verwaltet die Kinder dieses Elements nicht, die
+  // Laufzeit ersetzt sie beim Einhängen.
+  useLayoutEffect(() => {
+    const html = takePrerender()
+    if (!html || !ref.current || ref.current.childNodes.length) return
+    ref.current.innerHTML = html
+    setPrerendered(true)
+  }, [])
   useEffect(() => {
     rendered.current = onRendered
   }, [onRendered])
@@ -58,7 +70,7 @@ export function CmsBlocks({
       {state === 'failed' ? (
         <p className="cms-error">Die Inhalte konnten gerade nicht geladen werden. Bitte später erneut versuchen.</p>
       ) : null}
-      <div data-state={state} ref={ref} style={state === 'loading' ? { minHeight: '100vh' } : undefined} />
+      <div data-state={state} ref={ref} style={state === 'loading' && !prerendered ? { minHeight: '100vh' } : undefined} />
     </>
   )
 }

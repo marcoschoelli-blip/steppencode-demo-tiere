@@ -6,8 +6,11 @@
     <meta name="description" content="Tierschutzverein: Wir retten, versorgen und vermitteln Tiere in ein liebevolles Zuhause. Tiere kennenlernen, spenden, Pate werden oder ehrenamtlich mithelfen." />
     <meta name="theme-color" content="#2f5530" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" as="image" href="/images/hero.jpg" />
     <title>Tierschutzverein – Zuhause gesucht</title>
+      <!-- Schriften früh laden: Sonst erscheint das Vorab-HTML zuerst mit Ersatzschrift
+         und springt, sobald die Webschrift da ist (Layout-Verschiebung). -->
+    <link rel="preload" href="/node_modules/@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <div id="root"></div>
